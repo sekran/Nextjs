@@ -1,8 +1,9 @@
 import postgres from 'postgres';
+import { NextResponse } from 'next/server';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
-async function listInvoices() {
+export async function listInvoices() {
   const data = await sql`
      SELECT invoices.amount, customers.name
      FROM invoices
@@ -13,9 +14,12 @@ async function listInvoices() {
   return data;
 }
 
-export async function GET() {
+export async function GET(_: Request) {
   try {
+    const data = await listInvoices();
+    return NextResponse.json({ data });
   } catch (error) {
-    return Response.json({ error }, { status: 500 });
+    const message = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
